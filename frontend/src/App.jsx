@@ -16,16 +16,19 @@ import SellerLayout from "./pages/seller/SellerLayout";
 import AddProduct from "./pages/seller/AddProduct";
 import ProductList from "./pages/seller/ProductList";
 import Orders from "./pages/seller/Orders";
+import TrackOrder from "./pages/TrackOrder";
+import DeliveryPortal from "./pages/DeliveryPortal";
+import Profile from "./pages/Profile";
 const App = () => {
   const isSellerPath = useLocation().pathname.includes("seller");
   const { showUserLogin, isSeller } = useAppContext();
   return (
-    <div className="text-default min-h-screen">
+    <div className="text-[#1E293B] bg-[#F8FAFC] min-h-screen flex flex-col">
       {isSellerPath ? null : <Navbar />}
       {showUserLogin ? <Auth /> : null}
-      <Toaster />
-      <div
-        className={`${isSellerPath ? "" : "px-6 md:px-16 lg:px-24 xl:px-32"}`}
+      <Toaster position="top-center" />
+      <main
+        className={`flex-1 ${isSellerPath ? "" : "px-4 sm:px-6 md:px-12 lg:px-20 xl:px-28"}`}
       >
         <Routes>
           <Route path="/" element={<Home />} />
@@ -35,6 +38,9 @@ const App = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/add-address" element={<Address />} />
           <Route path="/my-orders" element={<MyOrders />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/track-order/:orderId" element={<TrackOrder />} />
+          <Route path="/delivery" element={<DeliveryPortal />} />
           <Route
             path="/seller"
             element={isSeller ? <SellerLayout /> : <SellerLogin />}
@@ -47,7 +53,7 @@ const App = () => {
             <Route path="orders" element={isSeller ? <Orders /> : null} />
           </Route>
         </Routes>
-      </div>
+      </main>
       {isSellerPath ? null : <Footer />}
     </div>
   );

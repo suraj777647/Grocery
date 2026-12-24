@@ -13,7 +13,7 @@ const SellerLogin = () => {
   const handleSubmit = async (e) => {
     try {
       e.preventDefault();
-      const { data } = await axios.post("http://localhost:5000/api/seller/login", {
+      const { data } = await axios.post("/api/seller/login", {
         email,
         password,
       });

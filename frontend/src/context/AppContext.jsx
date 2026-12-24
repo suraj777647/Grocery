@@ -34,7 +34,7 @@ export const AppContextProvider = ({ children }) => {
   // Fetch user authentication, user data, and cart items
   const fetchUser = async () => {
     try {
-      const { data } = await axios.get("http://localhost:5000/api/user/is-auth");
+      const { data } = await axios.get("/api/user/is-auth");
       if (data.success) {
         setUser(data.user);
         setCartItems(data.user.cartItems || {});
@@ -52,9 +52,15 @@ export const AppContextProvider = ({ children }) => {
   const fetchProducts = async () => {
     setProducts(dummyProducts); // show dummy initially
     try {
-      const { data } = await axios.get("/api/product/list");    //here don't add the http://localhost:5000
+      const { data } = await axios.get("/api/product/list"); //here don't add the http://localhost:5000
       if (data.success) {
-        setProducts(data.products);
+        const dbNames = new Set(
+          data.products.map((p) => p.name.toLowerCase())
+        );
+        const remainingDummy = dummyProducts.filter(
+          (p) => !dbNames.has(p.name.toLowerCase())
+        );
+        setProducts([...data.products, ...remainingDummy]);
       } else {
         toast.error(data.message);
       }
@@ -131,7 +137,7 @@ export const AppContextProvider = ({ children }) => {
 
     const updateCart = async () => {
       try {
-        const { data } = await axios.post("http://localhost:5000/api/cart/update", { cartItems });
+        const { data } = await axios.post("/api/cart/update", { cartItems });
         if (!data.success) {
           toast.error(data.message);
         }

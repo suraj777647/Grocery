@@ -16,7 +16,7 @@ const SellerLayout = () => {
 
   const logout = async () => {
     try {
-      const { data } = await axios.get("http://localhost:5000/api/seller/logout");
+      const { data } = await axios.get("/api/seller/logout");
       if (data.success) {
         setIsSeller(false);
         toast.success("Logged out successfully");
@@ -30,8 +30,12 @@ const SellerLayout = () => {
   return (
     <>
       <div className="flex items-center justify-between px-4 md:px-8 border-b border-gray-300 py-3 bg-white transition-all duration-300">
-        <Link to={"/"}>
-          <h1 className="text-2xl font-semibold">Grocery Store App</h1>
+        <Link to={"/"} className="flex items-center gap-2.5">
+          <img src="/favicon.svg" alt="GroNest" className="w-8 h-8 rounded-lg" />
+          <h1 className="text-xl sm:text-2xl font-bold text-[#1E293B]">
+            Gro<span className="text-[#16A34A]">Nest</span>{" "}
+            <span className="text-xs font-semibold text-slate-400">Admin</span>
+          </h1>
         </Link>
         <div className="flex items-center gap-5 text-gray-500">
           <p>Hi! Admin</p>

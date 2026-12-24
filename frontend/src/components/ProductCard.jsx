@@ -1,8 +1,14 @@
-import { assets } from "../assets/assets";
-import {useAppContext} from "../context/AppContext";
+import { useAppContext } from "../context/AppContext";
 
 const ProductCard = ({ product }) => {
-  const { addToCart, removeFromCart, cartItems, navigate } = useAppContext();
+  const { addToCart, removeFromCart, cartItems, navigate, currency } =
+    useAppContext();
+
+  const discountPercent =
+    product?.price > product?.offerPrice
+      ? Math.round(((product.price - product.offerPrice) / product.price) * 100)
+      : 0;
+
   return (
     product && (
       <div
@@ -12,66 +18,75 @@ const ProductCard = ({ product }) => {
           );
           scrollTo(0, 0);
         }}
-        className="border border-gray-500/20 rounded-md md:px-4 px-3 py-2 bg-white min-w-56 max-w-56 w-full"
+        className="group relative border border-slate-200/90 rounded-2xl p-3 bg-white shadow-xs hover:shadow-lg hover:border-[#16A34A]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between w-full cursor-pointer"
       >
-        <div className="group cursor-pointer flex items-center justify-center px-2">
+        {discountPercent > 0 && (
+          <span className="absolute top-2.5 left-2.5 z-10 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white shadow-xs">
+            {discountPercent}% OFF
+          </span>
+        )}
+
+        <div className="bg-slate-50/90 rounded-xl flex items-center justify-center p-3 h-36 sm:h-40 overflow-hidden mb-2.5">
           <img
-            className="group-hover:scale-105 transition max-w-26 md:max-w-36"
+            className="group-hover:scale-105 transition-transform duration-200 max-h-28 sm:max-h-32 object-contain"
             src={`${product.image[0]}`}
             alt={product.name}
           />
         </div>
-        <div className="text-gray-500/60 text-sm">
-          <p>{product.category}</p>
-          <p className="text-gray-700 font-medium text-lg truncate w-full">
-            {product.name}
-          </p>
-          <div className="flex items-center gap-0.5">
-            {Array(5)
-              .fill("")
-              .map((_, i) => (
-                <img
-                  key={i}
-                  src={i < 4 ? assets.star_icon : assets.star_dull_icon}
-                  alt="rating"
-                  className="w-3 md:w-3.5"
-                />
-              ))}
-            <p>(4)</p>
-          </div>
-          <div className="flex items-end justify-between mt-3">
-            <p className="md:text-xl text-base font-medium text-indigo-500">
-              ${product.offerPrice}{" "}
-              <span className="text-gray-500/60 md:text-sm text-xs line-through">
-                ${product.price}
+
+        <div className="flex flex-col flex-1 justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803d]">
+                ⏱ 12 MINS
               </span>
+              <span className="text-[11px] font-medium text-amber-500">
+                ★ 4.8
+              </span>
+            </div>
+
+            <p className="text-[#1E293B] font-semibold text-sm sm:text-[15px] line-clamp-2 leading-snug min-h-[40px]">
+              {product.name}
             </p>
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="text-indigo-500"
-            >
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              {product.category}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
+            <div>
+              <p className="text-base sm:text-lg font-bold text-[#1E293B] leading-none">
+                {currency || "₹"}
+                {product.offerPrice}
+              </p>
+              {product.price > product.offerPrice && (
+                <span className="text-[11px] text-slate-400 line-through">
+                  {currency || "₹"}
+                  {product.price}
+                </span>
+              )}
+            </div>
+
+            <div onClick={(e) => e.stopPropagation()}>
               {!cartItems?.[product?._id] ? (
                 <button
                   onClick={() => addToCart(product?._id)}
-                  className="flex items-center justify-center gap-1 bg-indigo-100 border border-indigo-300 md:w-[80px] w-[64px] h-[34px] rounded text-indigo-600 font-medium cursor-pointer"
+                  className="flex items-center justify-center bg-[#DCFCE7]/70 hover:bg-[#16A34A] hover:text-white border border-[#16A34A]/40 px-4 h-[34px] rounded-xl text-[#15803d] font-bold text-xs tracking-wide transition-colors cursor-pointer"
                 >
-                  <img src={assets.cart_icon} alt="cart icon" />
-                  Add
+                  ADD
                 </button>
               ) : (
-                <div className="flex items-center justify-center gap-2 md:w-20 w-16 h-[34px] bg-indigo-500/25 rounded select-none">
+                <div className="flex items-center justify-between w-20 h-[34px] bg-[#16A34A] text-white rounded-xl select-none font-bold text-sm shadow-xs">
                   <button
                     onClick={() => removeFromCart(product?._id)}
-                    className="cursor-pointer text-md px-2 h-full"
+                    className="cursor-pointer px-2.5 h-full hover:bg-[#15803d] rounded-l-xl"
                   >
                     -
                   </button>
-                  <span className="w-5 text-center">
-                    {cartItems[product?._id]}
-                  </span>
+                  <span className="text-xs">{cartItems[product?._id]}</span>
                   <button
                     onClick={() => addToCart(product?._id)}
-                    className="cursor-pointer text-md px-2 h-full"
+                    className="cursor-pointer px-2.5 h-full hover:bg-[#15803d] rounded-r-xl"
                   >
                     +
                   </button>
@@ -84,4 +99,5 @@ const ProductCard = ({ product }) => {
     )
   );
 };
+
 export default ProductCard;

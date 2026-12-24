@@ -1,11 +1,19 @@
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 export const connectDB = async () => {
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+
+  if (!mongoUri) {
+    throw new Error(
+      "MONGO_URI or MONGODB_URI environment variable is required to connect to MongoDB."
+    );
+  }
+
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected ");
+    await mongoose.connect(mongoUri);
+    console.log("MongoDB connected");
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
-    process.exit(1); // Exit the process with failure
+    throw error;
   }
 };

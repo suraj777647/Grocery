@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -33,7 +35,7 @@ export const registerUser = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true, // Prevents client-side JavaScript from accessing the cookie
       secure: process.env.NODE_ENV === "production", // Use secure cookies in production
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "Strict", // Prevent CSRF attacks
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // Prevent CSRF attacks
       maxAge: 7 * 24 * 60 * 60 * 1000, // Cookie expiration time (7 days)
     });
     res.status(201).json({
@@ -81,15 +83,21 @@ export const loginUser = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "Strict",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     res.status(200).json({
       message: "Logged in successfull",
       success: true,
       user: {
+        _id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone || "",
+        profileImage: user.profileImage || "",
+        dateOfBirth: user.dateOfBirth || "",
+        gender: user.gender || "",
+        createdAt: user.createdAt,
       },
     });
   } catch (error) {
@@ -124,7 +132,7 @@ export const logout = async (req, res) => {
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "Strict",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
     return res.status(200).json({
       message: "Logged out successfully",
@@ -133,5 +141,106 @@ export const logout = async (req, res) => {
   } catch (error) {
     console.error("Error in logout:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// update user profile: PUT /api/user/profile
+export const updateUserProfile = async (req, res) => {
+  try {
+    const userId = req.user;
+    const { name, phone, dateOfBirth, gender, removeImage } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
+    }
+
+    if (name !== undefined) {
+      const trimmedName = String(name).trim();
+      if (trimmedName.length < 2 || trimmedName.length > 60) {
+        return res.status(400).json({
+          success: false,
+          message: "Full name must be between 2 and 60 characters",
+        });
+      }
+      user.name = trimmedName;
+    }
+
+    if (phone !== undefined) {
+      const trimmedPhone = String(phone).trim();
+      if (trimmedPhone !== "") {
+        const digitsOnly = trimmedPhone.replace(/[\s-]/g, "");
+        if (!/^\+?\d{7,15}$/.test(digitsOnly)) {
+          return res.status(400).json({
+            success: false,
+            message: "Please enter a valid phone number (7 to 15 digits)",
+          });
+        }
+      }
+      user.phone = trimmedPhone;
+    }
+
+    if (dateOfBirth !== undefined) {
+      const dob = String(dateOfBirth).trim();
+      if (dob !== "") {
+        const parsed = new Date(dob);
+        if (Number.isNaN(parsed.getTime()) || parsed > new Date()) {
+          return res.status(400).json({
+            success: false,
+            message: "Please enter a valid date of birth",
+          });
+        }
+      }
+      user.dateOfBirth = dob;
+    }
+
+    if (gender !== undefined) {
+      const allowedGenders = [
+        "",
+        "Male",
+        "Female",
+        "Other",
+        "Prefer not to say",
+      ];
+      if (!allowedGenders.includes(gender)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid gender selection",
+        });
+      }
+      user.gender = gender;
+    }
+
+    const deleteOldImage = (filename) => {
+      if (!filename) return;
+      const filePath = path.resolve("uploads", filename);
+      if (fs.existsSync(filePath)) {
+        fs.unlink(filePath, () => {});
+      }
+    };
+
+    if (req.file) {
+      deleteOldImage(user.profileImage);
+      user.profileImage = req.file.filename;
+    } else if (removeImage === "true" || removeImage === true) {
+      deleteOldImage(user.profileImage);
+      user.profileImage = "";
+    }
+
+    await user.save();
+
+    const safeUser = await User.findById(userId).select("-password");
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user: safeUser,
+    });
+  } catch (error) {
+    console.error("Error in updateUserProfile:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
   }
 };

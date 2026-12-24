@@ -26,7 +26,7 @@ const AddProduct = () => {
         formData.append("image", files[i]);
       }
 
-      const { data } = await axios.post("http://localhost:5000/api/product/add-product", formData);
+      const { data } = await axios.post("/api/product/add-product", formData);
       if (data.success) {
         toast.success(data.message);
         setName("");

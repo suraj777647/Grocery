@@ -1,10 +1,32 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap");
 
 @import "tailwindcss";
 * {
-  font-family: "Outfit", sans-serif;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
 }
 
 @theme {
-  --color-primary: #4b0082;
+  --color-primary: #16a34a;
+  --color-primary-dark: #15803d;
+  --color-secondary: #dcfce7;
+}
+
+@keyframes float3d {
+  0%,
+  100% {
+    transform: translateY(0px) rotateX(2deg) rotateY(-2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotateX(-2deg) rotateY(2deg);
+  }
+}
+
+.animate-float-3d {
+  animation: float3d 5s ease-in-out infinite;
+  transform-style: preserve-3d;
 }
